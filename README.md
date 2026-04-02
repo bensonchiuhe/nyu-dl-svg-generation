@@ -17,8 +17,8 @@ Given a text prompt (e.g., "a green tree with brown trunk"), generate valid SVG 
 
 ```
 ├── train.ipynb              # Training notebook (run on Google Colab with GPU)
-├── inference.ipynb           # Inference notebook (run after restarting runtime)
-├── requirements.txt          # Python dependencies
+├── inference.ipynb          # Inference notebook (run after restarting runtime)
+├── requirements.txt         # Python dependencies
 └── README.md
 ```
 
@@ -47,10 +47,29 @@ Given a text prompt (e.g., "a green tree with brown trunk"), generate valid SVG 
 
 ## Ablation Experiments
 
-| Experiment | lora_r | lora_alpha | lr    | epochs | Kaggle Score |
-|------------|--------|------------|-------|--------|--------------|
-| Baseline   | 16     | 16         | 2e-4  | 1      | 12.70811     |
-| Ablation 1 | 32     | 16         | 2e-4  | 1      | 16.36549     |
+### Training Ablations
+
+| Experiment | lora_r | lora_alpha | lr   | epochs | Kaggle Score |
+|------------|--------|------------|------|--------|--------------|
+| Baseline   | 16     | 16         | 2e-4 | 1      | 12.70811     |
+| Ablation 1 | 32     | 16         | 2e-4 | 1      | 16.36549     |
+
+Increasing LoRA rank from 16 to 32 produced the largest performance gain in the entire workflow, suggesting that model representational capacity was the key bottleneck after basic inference stability was achieved.
+
+### Inference Ablations (fixed model: lora_r=32)
+
+| Experiment | Decoding | max_new_tokens | Retry | Validation | Kaggle Score |
+|------------|----------|----------------|-------|------------|--------------|
+| Baseline inference | greedy | 256 | none | basic | 12.70811 |
+| Stricter validation | greedy | 256 | none | strict | 10.70 |
+| Sampling + retry | sampling (temp 0.5–1.0) | 1024–2048 | 5x | strict | 10.90 |
+| **Final (best)** | **greedy** | **~512** | **none** | **moderate** | **16.36549** |
+
+Key findings from inference ablations:
+- **Stricter validation hurt performance** — overly strict filtering rejected imperfect but scoreable SVGs, increasing fallback usage
+- **Sampling-based decoding was harmful** — SVG is a structured format; randomness introduced syntax errors and reduced consistency
+- **Longer generation did not help** — max_new_tokens > 512 produced noisy, malformed outputs
+- **Greedy decoding + moderate validation** was the most stable and effective combination
 
 ## Key Design Decisions
 
