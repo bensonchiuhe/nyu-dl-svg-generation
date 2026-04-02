@@ -1,0 +1,11 @@
+unsloth
+datasets
+trl
+transformers
+accelerate
+peft
+bitsandbytes
+pandas
+lxml
+cairosvg
+torch>=2.0
