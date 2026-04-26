@@ -1,4 +1,4 @@
-# NYU DL Spring 2026 Midterm — Text-to-SVG Generation
+Text-to-SVG Generation
 
 Fine-tune a small language model to generate SVG code from natural language descriptions.
 
